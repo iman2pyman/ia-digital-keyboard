@@ -1,0 +1,11 @@
+<resources>
+    <color name="ia_background">#090812</color>
+    <color name="ia_surface">#141221</color>
+    <color name="ia_surface_variant">#211C32</color>
+    <color name="ia_primary">#B99AFF</color>
+    <color name="ia_on_primary">#241044</color>
+    <color name="ia_secondary">#70E1D1</color>
+    <color name="ia_on_secondary">#003731</color>
+    <color name="ia_on_surface">#F5F0FF</color>
+    <color name="ia_outline">#514568</color>
+</resources>
