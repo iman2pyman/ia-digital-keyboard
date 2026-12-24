@@ -16,9 +16,10 @@ class KeyboardService : InputMethodService() {
     private var caps = false
     private var numeric = false
     private var root: LinearLayout? = null
-    private val purple = Color.rgb(179, 136, 255)
-    private val keyColor = Color.rgb(35, 34, 49)
-    private val surface = Color.rgb(13, 13, 22)
+    private val purple = Color.rgb(185, 154, 255)
+    private val teal = Color.rgb(112, 225, 209)
+    private val keyColor = Color.rgb(34, 29, 48)
+    private val surface = Color.rgb(9, 8, 18)
     private val prefs by lazy { getSharedPreferences("keyboard_prefs", MODE_PRIVATE) }
 
     override fun onCreateInputView(): View = buildKeyboard()
@@ -39,14 +40,14 @@ class KeyboardService : InputMethodService() {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(6), dp(7), dp(6), dp(8))
-            setBackgroundColor(surface)
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.rgb(20, 16, 34), surface)).apply { cornerRadius = dp(18).toFloat() }
         }
         root = panel
         val toolbar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        toolbar.addView(label("IA DIGITAL", 13f, purple, true), weight(1f))
+        toolbar.addView(label("IA DIGITAL", 13f, teal, true), weight(1f))
         toolbar.addView(action(if (language == "EN") "EN · FA" else "FA · EN") { toggleLanguage() }, weight(1.1f))
         toolbar.addView(action("⚙") {
             startActivity(android.content.Intent(this, SettingsActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -54,7 +55,7 @@ class KeyboardService : InputMethodService() {
         panel.addView(toolbar, LinearLayout.LayoutParams(-1, dp(38)))
 
         val suggestions = LinearLayout(this).apply { gravity = Gravity.CENTER; orientation = LinearLayout.HORIZONTAL }
-        listOf("•", "IA Digital · Offline", "•").forEach { suggestions.addView(label(it, 12f, Color.LTGRAY, false), weight(1f)) }
+        listOf("✦", "IA Digital · Offline", "✦").forEach { suggestions.addView(label(it, 12f, Color.LTGRAY, false), weight(1f)) }
         panel.addView(suggestions, LinearLayout.LayoutParams(-1, dp(30)))
 
         if (prefs.getBoolean("number_row", false) && !numeric) {
@@ -128,7 +129,8 @@ class KeyboardService : InputMethodService() {
             setTextColor(if (special) purple else Color.WHITE)
             gravity = Gravity.CENTER
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            background = rounded(if (special) Color.rgb(53, 43, 76) else keyColor, dp(8))
+            background = rounded(if (special) Color.rgb(61, 47, 88) else keyColor, dp(10))
+            elevation = dp(if (special) 3 else 1).toFloat()
             isClickable = true
             isFocusable = true
             setOnClickListener {
@@ -171,7 +173,7 @@ class KeyboardService : InputMethodService() {
 
     private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
         setColor(color); cornerRadius = radius.toFloat()
-        setStroke(dp(1), Color.argb(35, 255, 255, 255))
+        setStroke(dp(1), Color.argb(55, 185, 154, 255))
     }
 
     private fun weight(w: Float) = LinearLayout.LayoutParams(0, -1, w).apply { setMargins(dp(3), 0, dp(3), 0) }
