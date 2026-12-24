@@ -21,12 +21,7 @@ class KeyboardService : InputMethodService() {
     private var root: LinearLayout? = null
     private val prefs by lazy { getSharedPreferences("keyboard_prefs", MODE_PRIVATE) }
 
-    private data class Palette(val background: Int, val surface: Int, val key: Int, val accent: Int, val text: Int)
-    private fun palette(): Palette = when (prefs.getString("keyboard_theme", "amoled")) {
-        "ocean" -> Palette(Color.rgb(7, 18, 29), Color.rgb(12, 31, 43), Color.rgb(19, 53, 69), Color.rgb(92, 218, 231), Color.WHITE)
-        "sunset" -> Palette(Color.rgb(29, 13, 22), Color.rgb(43, 20, 33), Color.rgb(67, 31, 48), Color.rgb(255, 166, 119), Color.WHITE)
-        else -> Palette(Color.rgb(9, 8, 18), Color.rgb(20, 16, 34), Color.rgb(34, 29, 48), Color.rgb(185, 154, 255), Color.WHITE)
-    }
+    private fun palette(): KeyboardTheme = ThemeCatalog.get(prefs.getString("keyboard_theme", "amoled"))
 
     private val keyHeight get() = prefs.getInt("key_height", 48).coerceIn(40, 66)
     private val keyScale get() = prefs.getInt("key_size", 100).coerceIn(80, 120) / 100f
