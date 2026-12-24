@@ -234,7 +234,7 @@ class SettingsActivity : Activity() {
                     background = android.graphics.drawable.GradientDrawable().apply {
                         setColor(palette.second)
                         cornerRadius = dp(8).toFloat()
-                        setStroke(dp(1), Color.argb(55, palette.third.red(), palette.third.green(), palette.third.blue()))
+                        setStroke(dp(1), Color.argb(55, Color.red(palette.third), Color.green(palette.third), Color.blue(palette.third)))
                     }
                 }
                 row.addView(keyView, LinearLayout.LayoutParams(0, dp(height), 1f).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
