@@ -24,7 +24,7 @@ class SettingsActivity : Activity() {
     private val bg = Color.rgb(9, 8, 18)
     private val surface = Color.rgb(20, 18, 33)
     private val surfaceVariant = Color.rgb(33, 28, 50)
-    private val foreground = Color.rgb(245, 240, 255)
+    private val foregroundColor = Color.rgb(245, 240, 255)
     private val muted = Color.rgb(174, 164, 194)
     private var preview: LinearLayout? = null
     private var previewCard: MaterialCardView? = null
@@ -43,12 +43,12 @@ class SettingsActivity : Activity() {
             setBackgroundColor(bg)
         }
         content.addView(text("IA DIGITAL", 12f, colorForTheme("secondary"), true))
-        content.addView(text("Keyboard", 32f, foreground, true).apply { setPadding(0, dp(4), 0, dp(2)) })
+        content.addView(text("Keyboard", 32f, foregroundColor, true).apply { setPadding(0, dp(4), 0, dp(2)) })
         content.addView(text("Make your keyboard feel like yours.", 14f, muted, false))
 
         val hero = card()
         val heroBody = column(18)
-        heroBody.addView(text("A calmer way to type", 20f, foreground, true))
+        heroBody.addView(text("A calmer way to type", 20f, foregroundColor, true))
         heroBody.addView(text("Persian + English · Offline · Free · No ads", 13f, muted, false))
         heroBody.addView(MaterialButton(this).apply {
             text = "Enable keyboard"
@@ -61,7 +61,7 @@ class SettingsActivity : Activity() {
             text = "Choose IA Digital Keyboard"
             cornerRadius = dp(15)
             backgroundTintList = ColorStateList.valueOf(surfaceVariant)
-            setTextColor(foreground)
+            setTextColor(foregroundColor)
             setOnClickListener { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker() }
         })
         hero.addView(heroBody)
@@ -130,7 +130,7 @@ class SettingsActivity : Activity() {
                 text = "Remove"
                 cornerRadius = dp(14)
                 backgroundTintList = ColorStateList.valueOf(surfaceVariant)
-                setTextColor(foreground)
+                setTextColor(foregroundColor)
                 setOnClickListener {
                     prefs.edit().remove("keyboard_bg_uri").apply()
                     imageUri = null
@@ -248,7 +248,7 @@ class SettingsActivity : Activity() {
                     text = key
                     gravity = Gravity.CENTER
                     textSize = 14f * scale
-                    setTextColor(foreground)
+                    setTextColor(foregroundColor)
                     background = android.graphics.drawable.GradientDrawable().apply {
                         setColor(palette.second)
                         cornerRadius = dp(8).toFloat()
@@ -276,7 +276,7 @@ class SettingsActivity : Activity() {
             val active = theme.id == selected
             button.text = theme.name + if (theme.id in favorites) "  ♥" else ""
             button.backgroundTintList = ColorStateList.valueOf(if (active) theme.accent else surfaceVariant)
-            button.setTextColor(if (active) Color.rgb(24, 20, 34) else foreground)
+            button.setTextColor(if (active) Color.rgb(24, 20, 34) else foregroundColor)
         }
     }
 
@@ -305,21 +305,21 @@ class SettingsActivity : Activity() {
     private fun settingSwitch(title: String, subtitle: String, checked: Boolean, onChanged: (Boolean) -> Unit): View {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(10), 0, dp(10)) }
         val texts = column(2)
-        texts.addView(text(title, 16f, foreground, false))
+        texts.addView(text(title, 16f, foregroundColor, false))
         texts.addView(text(subtitle, 12f, muted, false))
         row.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(MaterialSwitch(this).apply { isChecked = checked; setOnCheckedChangeListener { _, value -> onChanged(value) } })
         return row
     }
 
-    private fun section(value: String) = text(value, 18f, foreground, true).apply { setPadding(0, dp(2), 0, dp(2)) }
+    private fun section(value: String) = text(value, 18f, foregroundColor, true).apply { setPadding(0, dp(2), 0, dp(2)) }
     private fun text(value: String, size: Float, color: Int, bold: Boolean) = TextView(this).apply {
         text = value; textSize = size; setTextColor(color)
         if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
     }
     private fun card() = MaterialCardView(this).apply {
         radius = dp(20).toFloat()
-        cardBackgroundColor = surface
+        setCardBackgroundColor(surface)
         strokeColor = Color.rgb(54, 46, 70)
         strokeWidth = dp(1)
         useCompatPadding = false
