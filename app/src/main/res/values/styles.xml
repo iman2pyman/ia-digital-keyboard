@@ -1,9 +1,17 @@
 <resources>
-    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+    <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/ia_primary</item>
+        <item name="colorOnPrimary">@color/ia_on_primary</item>
+        <item name="colorSecondary">@color/ia_secondary</item>
+        <item name="colorOnSecondary">@color/ia_on_secondary</item>
+        <item name="colorSurface">@color/ia_surface</item>
+        <item name="colorOnSurface">@color/ia_on_surface</item>
+        <item name="colorSurfaceVariant">@color/ia_surface_variant</item>
+        <item name="colorOutline">@color/ia_outline</item>
         <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#B388FF</item>
-        <item name="android:navigationBarColor">#090910</item>
-        <item name="android:statusBarColor">#090910</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@color/ia_background</item>
+        <item name="android:navigationBarColor">@color/ia_background</item>
+        <item name="android:windowBackground">@color/ia_background</item>
     </style>
 </resources>
