@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">IA Digital Keyboard</string>
     <string name="ime_name">IA Digital Keyboard</string>
+    <string name="tagline">Persian and English. Beautifully simple.</string>
+    <string name="privacy_title">Your words stay yours</string>
+    <string name="privacy_body">No keystroke collection. No Internet permission. Your typing stays on this device.</string>
 </resources>
