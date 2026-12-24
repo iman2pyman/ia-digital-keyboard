@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.inputmethodservice.InputMethodService
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
@@ -13,20 +14,23 @@ import android.widget.TextView
 class KeyboardService : InputMethodService() {
     private var language = "EN"
     private var caps = false
+    private var numeric = false
     private var root: LinearLayout? = null
     private val purple = Color.rgb(179, 136, 255)
     private val keyColor = Color.rgb(35, 34, 49)
     private val surface = Color.rgb(13, 13, 22)
     private val prefs by lazy { getSharedPreferences("keyboard_prefs", MODE_PRIVATE) }
 
-    override fun onCreateInputView(): View {
-        return buildKeyboard()
-    }
+    override fun onCreateInputView(): View = buildKeyboard()
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        if (info?.inputType?.and(android.text.InputType.TYPE_MASK_CLASS) == android.text.InputType.TYPE_CLASS_TEXT) {
-            caps = info.let { it?.initialCapsMode != 0 } 
+        val inputClass = info?.inputType?.and(android.text.InputType.TYPE_MASK_CLASS)
+        if (inputClass == android.text.InputType.TYPE_CLASS_NUMBER || inputClass == android.text.InputType.TYPE_CLASS_PHONE) {
+            numeric = true
+        } else if (inputClass == android.text.InputType.TYPE_CLASS_TEXT) {
+            numeric = false
+            caps = info.initialCapsMode != 0
         }
         rebuild()
     }
@@ -45,19 +49,24 @@ class KeyboardService : InputMethodService() {
         toolbar.addView(label("IA DIGITAL", 13f, purple, true), weight(1f))
         toolbar.addView(action(if (language == "EN") "EN · FA" else "FA · EN") { toggleLanguage() }, weight(1.1f))
         toolbar.addView(action("⚙") {
-            val intent = android.content.Intent(this, SettingsActivity::class.java)
-                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(intent)
+            startActivity(android.content.Intent(this, SettingsActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         }, weight(.55f))
         panel.addView(toolbar, LinearLayout.LayoutParams(-1, dp(38)))
-        val suggestions = LinearLayout(this).apply {
-            gravity = Gravity.CENTER
-            orientation = LinearLayout.HORIZONTAL
-        }
-        listOf("•", "Offline keyboard", "•").forEach { suggestions.addView(label(it, 12f, Color.LTGRAY, false), weight(1f)) }
-        panel.addView(suggestions, LinearLayout.LayoutParams(-1, dp(32)))
 
-        val rows = if (language == "EN") {
+        val suggestions = LinearLayout(this).apply { gravity = Gravity.CENTER; orientation = LinearLayout.HORIZONTAL }
+        listOf("•", "IA Digital · Offline", "•").forEach { suggestions.addView(label(it, 12f, Color.LTGRAY, false), weight(1f)) }
+        panel.addView(suggestions, LinearLayout.LayoutParams(-1, dp(30)))
+
+        if (prefs.getBoolean("number_row", false) && !numeric) {
+            addKeyRow(panel, if (language == "EN") "1234567890".map { it.toString() } else "۱۲۳۴۵۶۷۸۹۰".map { it.toString() })
+        }
+        val rows = if (numeric) {
+            listOf(
+                "1234567890".map { it.toString() },
+                listOf("@", "#", "$", "%", "&", "-", "+", "(", ")"),
+                listOf("=<>", "*", "/", ":", ";", "!", "?", "⌫")
+            )
+        } else if (language == "EN") {
             listOf(
                 "qwertyuiop".map { it.toString() },
                 "asdfghjkl".map { it.toString() },
@@ -70,30 +79,28 @@ class KeyboardService : InputMethodService() {
                 listOf("⇧") + "ظطزرذدئو".map { it.toString() } + "⌫"
             )
         }
-        rows.forEachIndexed { index, keys ->
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER
-            }
-            keys.forEach { key ->
-                val v = keyView(key, special = key == "⇧" || key == "⌫")
-                row.addView(v, LinearLayout.LayoutParams(0, dp(48), if (key == "⇧" || key == "⌫") 1.35f else 1f).apply {
-                    setMargins(dp(2), dp(3), dp(2), dp(3))
-                })
-            }
-            panel.addView(row, LinearLayout.LayoutParams(-1, dp(54)))
-        }
+        rows.forEach { addKeyRow(panel, it) }
+
         val bottom = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        listOf("?123", ",", "☻", if (language == "EN") "English" else "فارسی", ".", "↵").forEach { key ->
-            val v = keyView(key, special = key == "?123" || key == "↵")
-            bottom.addView(v, LinearLayout.LayoutParams(0, dp(49), when (key) {
-                "English", "فارسی" -> 3f
-                "?123", "↵" -> 1.5f
-                else -> 1f
-            }).apply { setMargins(dp(2), dp(3), dp(2), dp(2)) })
+        val bottomKeys = listOf("?123", ",", "☻", "space", ".", "↵")
+        bottomKeys.forEach { key ->
+            val v = keyView(key, special = key == "?123" || key == "↵" || key == "space")
+            val w = when (key) { "space" -> 4.2f; "?123", "↵" -> 1.4f; else -> 1f }
+            bottom.addView(v, LinearLayout.LayoutParams(0, dp(49), w).apply { setMargins(dp(2), dp(3), dp(2), dp(2)) })
         }
         panel.addView(bottom, LinearLayout.LayoutParams(-1, dp(54)))
         return panel
+    }
+
+    private fun addKeyRow(panel: LinearLayout, keys: List<String>) {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        keys.forEach { key ->
+            val special = key == "⇧" || key == "⌫"
+            row.addView(keyView(key, special), LinearLayout.LayoutParams(0, dp(48), if (special) 1.35f else 1f).apply {
+                setMargins(dp(2), dp(3), dp(2), dp(3))
+            })
+        }
+        panel.addView(row, LinearLayout.LayoutParams(-1, dp(54)))
     }
 
     private fun rebuild() {
@@ -106,35 +113,36 @@ class KeyboardService : InputMethodService() {
 
     private fun toggleLanguage() {
         language = if (language == "EN") "FA" else "EN"
+        numeric = false
         rebuild()
     }
 
-    private fun keyView(value: String, special: Boolean): TextView {
-        return TextView(this).apply {
+    private fun keyView(value: String, special: Boolean): TextView =
+        TextView(this).apply {
             text = when {
-                value == "English" -> "EN"
-                value == "فارسی" -> "FA"
+                value == "space" -> if (language == "EN") "English" else "فارسی"
                 value.length == 1 && value[0].isLetter() && caps && language == "EN" -> value.uppercase()
                 else -> value
             }
-            textSize = if (value.length > 2) 13f else 19f
+            textSize = if (value == "space" || value.length > 2) 12f else 19f
             setTextColor(if (special) purple else Color.WHITE)
             gravity = Gravity.CENTER
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             background = rounded(if (special) Color.rgb(53, 43, 76) else keyColor, dp(8))
             isClickable = true
             isFocusable = true
-            setOnClickListener { handleKey(value) }
+            setOnClickListener {
+                if (prefs.getBoolean("haptics", false)) it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                handleKey(value)
+            }
         }
-    }
 
     private fun handleKey(key: String) {
         val ic = currentInputConnection ?: return
         when (key) {
             "⌫" -> {
                 val selected = ic.getSelectedText(0)
-                if (!selected.isNullOrEmpty()) ic.commitText("", 1)
-                else ic.deleteSurroundingText(1, 0)
+                if (!selected.isNullOrEmpty()) ic.commitText("", 1) else ic.deleteSurroundingText(1, 0)
             }
             "↵" -> {
                 val action = currentInputEditorInfo?.imeOptions?.and(EditorInfo.IME_MASK_ACTION) ?: EditorInfo.IME_ACTION_NONE
@@ -142,37 +150,27 @@ class KeyboardService : InputMethodService() {
                 else ic.commitText("\n", 1)
             }
             "⇧" -> { caps = !caps; rebuild() }
-            "English", "فارسی" -> toggleLanguage()
-            "?123" -> {
-                ic.commitText(if (language == "EN") "123" else "۱۲۳", 1)
-            }
+            "?123" -> { numeric = !numeric; rebuild() }
             "☻" -> ic.commitText("😊", 1)
-            "," , "." -> ic.commitText(key, 1)
-            " " -> ic.commitText(" ", 1)
+            "space" -> ic.commitText(" ", 1)
+            ",", "." -> ic.commitText(key, 1)
             else -> ic.commitText(if (language == "EN" && caps) key.uppercase() else key, 1)
         }
     }
 
     private fun action(text: String, onClick: () -> Unit) = TextView(this).apply {
-        this.text = text
-        textSize = 13f
-        gravity = Gravity.CENTER
-        setTextColor(Color.WHITE)
-        background = rounded(keyColor, dp(8))
+        this.text = text; textSize = 13f; gravity = Gravity.CENTER
+        setTextColor(Color.WHITE); background = rounded(keyColor, dp(8))
         setOnClickListener { onClick() }
     }
 
     private fun label(text: String, size: Float, color: Int, bold: Boolean) = TextView(this).apply {
-        this.text = text
-        textSize = size
-        setTextColor(color)
-        gravity = Gravity.CENTER
+        this.text = text; textSize = size; setTextColor(color); gravity = Gravity.CENTER
         if (bold) setTypeface(typeface, Typeface.BOLD)
     }
 
     private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
-        setColor(color)
-        cornerRadius = radius.toFloat()
+        setColor(color); cornerRadius = radius.toFloat()
         setStroke(dp(1), Color.argb(35, 255, 255, 255))
     }
 
