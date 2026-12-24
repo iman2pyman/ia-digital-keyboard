@@ -30,7 +30,7 @@ class KeyboardService : InputMethodService() {
             numeric = true
         } else if (inputClass == android.text.InputType.TYPE_CLASS_TEXT) {
             numeric = false
-            caps = info.initialCapsMode != 0
+            caps = (info?.initialCapsMode ?: 0) != 0
         }
         rebuild()
     }
