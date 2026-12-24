@@ -73,7 +73,7 @@ class KeyboardService : InputMethodService() {
         val rows = if (numeric) {
             listOf(
                 "1234567890".map { it.toString() },
-                listOf("@", "#", "$", "%", "&", "-", "+", "(", ")"),
+                listOf("@", "#", "\\$", "%", "&", "-", "+", "(", ")"),
                 listOf("=< >", "*", "/", ":", ";", "!", "?", "⌫")
             )
         } else if (language == "EN") {
