@@ -80,19 +80,37 @@ class SettingsActivity : Activity() {
         content.addView(section("Choose a theme"))
         val themeCard = card()
         val themeColumn = column(8)
-        val themeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        listOf("amoled", "ocean", "sunset").forEach { theme ->
-            val button = MaterialButton(this).apply {
-                text = when (theme) { "amoled" -> "Violet"; "ocean" -> "Ocean"; else -> "Sunset" }
-                isAllCaps = false
-                cornerRadius = dp(14)
-                setOnClickListener { prefs.edit().putString("keyboard_theme", theme).apply(); updateThemeButtons(); refreshPreview() }
+        val themeGrid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        ThemeCatalog.all.chunked(3).forEach { group ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+            group.forEach { theme ->
+                val button = MaterialButton(this).apply {
+                    isAllCaps = false
+                    cornerRadius = dp(14)
+                    text = theme.name
+                    setOnClickListener {
+                        prefs.edit().putString("keyboard_theme", theme.id).apply()
+                        updateThemeButtons()
+                        refreshPreview()
+                    }
+                    setOnLongClickListener {
+                        val favorites = prefs.getStringSet("favorite_themes", emptySet())?.toMutableSet() ?: mutableSetOf()
+                        if (!favorites.add(theme.id)) favorites.remove(theme.id)
+                        prefs.edit().putStringSet("favorite_themes", favorites).apply()
+                        updateThemeButtons()
+                        true
+                    }
+                }
+                themeButtons.add(button)
+                row.addView(button, LinearLayout.LayoutParams(0, dp(46), 1f).apply {
+                    setMargins(dp(3), dp(3), dp(3), dp(3))
+                })
             }
-            themeButtons.add(button)
-            themeRow.addView(button, LinearLayout.LayoutParams(0, dp(48), 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+            repeat(3 - group.size) { row.addView(View(this), LinearLayout.LayoutParams(0, dp(46), 1f)) }
+            themeGrid.addView(row)
         }
-        themeColumn.addView(themeRow)
-        themeColumn.addView(text("Switch palettes instantly. Your choice is applied to the keyboard.", 12f, muted, false))
+        themeColumn.addView(themeGrid)
+        themeColumn.addView(text("Tap to apply a theme. Long-press to save or remove it from favorites.", 12f, muted, false))
         themeCard.addView(themeColumn)
         content.addView(themeCard, margins(8, 20))
         updateThemeButtons()
@@ -252,18 +270,19 @@ class SettingsActivity : Activity() {
 
     private fun updateThemeButtons() {
         val selected = prefs.getString("keyboard_theme", "amoled")
-        val themes = listOf("amoled", "ocean", "sunset")
+        val favorites = prefs.getStringSet("favorite_themes", emptySet()) ?: emptySet()
         themeButtons.forEachIndexed { index, button ->
-            val active = themes[index] == selected
-            button.backgroundTintList = ColorStateList.valueOf(if (active) colorForTheme("primary") else surfaceVariant)
-            button.setTextColor(if (active) Color.rgb(34, 20, 56) else foreground)
+            val theme = ThemeCatalog.all[index]
+            val active = theme.id == selected
+            button.text = theme.name + if (theme.id in favorites) "  ♥" else ""
+            button.backgroundTintList = ColorStateList.valueOf(if (active) theme.accent else surfaceVariant)
+            button.setTextColor(if (active) Color.rgb(24, 20, 34) else foreground)
         }
     }
 
-    private fun palette(): Triple<Int, Int, Int> = when (prefs.getString("keyboard_theme", "amoled")) {
-        "ocean" -> Triple(Color.rgb(7, 18, 29), Color.rgb(19, 53, 69), Color.rgb(92, 218, 231))
-        "sunset" -> Triple(Color.rgb(29, 13, 22), Color.rgb(67, 31, 48), Color.rgb(255, 166, 119))
-        else -> Triple(Color.rgb(13, 10, 23), Color.rgb(39, 31, 57), Color.rgb(185, 154, 255))
+    private fun palette(): Triple<Int, Int, Int> {
+        val theme = ThemeCatalog.get(prefs.getString("keyboard_theme", "amoled"))
+        return Triple(theme.background, theme.key, theme.accent)
     }
 
     private fun colorForTheme(which: String): Int = when (which) {
